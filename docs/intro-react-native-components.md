@@ -26,7 +26,7 @@ React Native comes with a set of essential, ready-to-use Native Components you c
 :::caution
 This documentation references a legacy set of API and needs to be updated to reflect the New Architecture
 :::
-React Native also lets you build your own Native Components for [Android](legacy/native-components-android.md) and [iOS](legacy/native-components-ios.md) to suit your app’s unique needs. We also have a thriving ecosystem of these **community-contributed components.** Check out [Native Directory](https://reactnative.directory) to find what the community has been creating.
+React Native also lets you build your own [Native Components](fabric-native-components.md) for Android and iOS to suit your app’s unique needs. We also have a thriving ecosystem of these **community-contributed components.** Check out [Native Directory](https://reactnative.directory) to find what the community has been creating.
 
 ## Core Components
 

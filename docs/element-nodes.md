@@ -136,7 +136,7 @@ From [`EventTarget`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarge
 
 ### Legacy API
 
-- [`measure()`](/docs/next/legacy/direct-manipulation#measurecallback)
-- [`measureInWindow()`](/docs/next/legacy/direct-manipulation#measureinwindowcallback)
-- [`measureLayout()`](/docs/next/legacy/direct-manipulation#measurelayoutrelativetonativecomponentref-onsuccess-onfail)
-- [`setNativeProps()`](/docs/next/legacy/direct-manipulation#setnativeprops-with-touchableopacity)
+- [`measure()`](the-new-architecture/layout-measurements.md#measurecallback)
+- [`measureInWindow()`](the-new-architecture/layout-measurements.md#measureinwindowcallback)
+- `measureLayout()`
+- [`setNativeProps()`](the-new-architecture/direct-manipulation.md)

@@ -5,17 +5,17 @@ title: Communication between native and React Native
 
 import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import constants from '@site/core/TabsConstants';
 
-In [Integrating with Existing Apps guide](integration-with-existing-apps) and [Native UI Components guide](legacy/native-components-android) we learn how to embed React Native in a native component and vice versa. When we mix native and React Native components, we'll eventually find a need to communicate between these two worlds. Some ways to achieve that have been already mentioned in other guides. This article summarizes available techniques.
+In the [Integration with Existing Apps guide](integration-with-existing-apps) and the [Native Components guide](fabric-native-components-introduction) you learn how to embed React Native in a native view and vice versa. When you mix native and React Native views, you'll eventually need to communicate between these two worlds. This article summarizes the available techniques.
 
 ## Introduction
 
 React Native is inspired by React, so the basic idea of the information flow is similar. The flow in React is one-directional. We maintain a hierarchy of components, in which each component depends only on its parent and its own internal state. We do this with properties: data is passed from a parent to its children in a top-down manner. If an ancestor component relies on the state of its descendant, one should pass down a callback to be used by the descendant to update the ancestor.
 
-The same concept applies to React Native. As long as we are building our application purely within the framework, we can drive our app with properties and callbacks. But, when we mix React Native and native components, we need some specific, cross-language mechanisms that would allow us to pass information between them.
+The same concept applies to React Native. As long as you are building your application purely within the framework, you can drive your app with properties and callbacks. But when you mix React Native and native views, you need cross-language mechanisms to pass information between them.
 
 ## Properties
 
-Properties are the most straightforward way of cross-component communication. So we need a way to pass properties both from native to React Native, and from React Native to native.
+Properties are the most straightforward way of cross-component communication. You need a way to pass properties both from native to React Native, and from React Native to native.
 
 ### Passing properties from native to React Native
 
@@ -29,7 +29,7 @@ You can pass properties down to the React Native app by providing a custom imple
 public class MainActivity extends ReactActivity {
   @Override
   protected ReactActivityDelegate createReactActivityDelegate() {
-    return new ReactActivityDelegate(this, getMainComponentName()) {
+    return new DefaultReactActivityDelegate(this, getMainComponentName()) {
       @Override
       protected Bundle getLaunchOptions() {
         Bundle initialProperties = new Bundle();
@@ -51,15 +51,17 @@ public class MainActivity extends ReactActivity {
 
 ```kotlin
 class MainActivity : ReactActivity() {
-    override fun createReactActivityDelegate(): ReactActivityDelegate {
-        return object : ReactActivityDelegate(this, mainComponentName) {
-            override fun getLaunchOptions(): Bundle {
-                val imageList = arrayListOf("https://dummyimage.com/600x400/ffffff/000000.png", "https://dummyimage.com/600x400/000000/ffffff.png")
-                val initialProperties = Bundle().apply { putStringArrayList("images", imageList) }
-                return initialProperties
-            }
-        }
+  override fun createReactActivityDelegate(): ReactActivityDelegate {
+    return object : DefaultReactActivityDelegate(this, mainComponentName) {
+      override fun getLaunchOptions(): Bundle {
+        val imageList = arrayListOf(
+            "https://dummyimage.com/600x400/ffffff/000000.png",
+            "https://dummyimage.com/600x400/000000/ffffff.png",
+        )
+        return Bundle().apply { putStringArrayList("images", imageList) }
+      }
     }
+  }
 }
 ```
 
@@ -69,83 +71,55 @@ class MainActivity : ReactActivity() {
 ```tsx
 import {View, Image} from 'react-native';
 
-export default class ImageBrowserApp extends React.Component {
-  renderImage(imgURI) {
-    return <Image source={{uri: imgURI}} />;
-  }
-  render() {
-    return <View>{this.props.images.map(this.renderImage)}</View>;
-  }
+type Props = {
+  images: string[];
+};
+
+export default function ImageBrowserApp({images}: Props) {
+  return (
+    <View>
+      {images.map(uri => (
+        <Image key={uri} source={{uri}} />
+      ))}
+    </View>
+  );
 }
 ```
 
-`ReactRootView` provides a read-write property `appProperties`. After `appProperties` is set, the React Native app is re-rendered with new properties. The update is only performed when the new updated properties differ from the previous ones.
-
-<Tabs groupId="android-language" queryString defaultValue={constants.defaultAndroidLanguage} values={constants.androidLanguages}>
-
-<TabItem value="java">
-
-```java
-Bundle updatedProps = mReactRootView.getAppProperties();
-ArrayList<String> imageList = new ArrayList<String>(Arrays.asList(
-        "https://dummyimage.com/600x400/ff0000/000000.png",
-        "https://dummyimage.com/600x400/ffffff/ff0000.png"
-));
-updatedProps.putStringArrayList("images", imageList);
-
-mReactRootView.setAppProperties(updatedProps);
-```
-
-</TabItem>
-
-<TabItem value="kotlin">
-
-```kotlin
-var updatedProps: Bundle = reactRootView.getAppProperties()
-var imageList = arrayListOf("https://dummyimage.com/600x400/ff0000/000000.png", "https://dummyimage.com/600x400/ffffff/ff0000.png")
-```
-
-</TabItem>
-
-</Tabs>
-
-It is fine to update properties anytime. However, updates have to be performed on the main thread. You use the getter on any thread.
-
-There is no way to update only a few properties at a time. We suggest that you build it into your own wrapper instead.
-
-:::info
-Currently, JS function `componentWillUpdateProps` of the top level RN component will not be called after a prop update. However, you can access the new props in `componentDidMount` function.
-:::
+These properties are only passed when the React Native app starts. To send data to the app after it has started, use [events](#calling-react-native-functions-from-native-events).
 
 ### Passing properties from React Native to native
 
-The problem exposing properties of native components is covered in detail in [this article](legacy/native-components-android#3-expose-view-property-setters-using-reactprop-or-reactpropgroup-annotation). In short, properties that are to be reflected in JavaScript needs to be exposed as setter method annotated with `@ReactProp`, then use them in React Native as if the component was an ordinary React Native component.
+To expose properties of a native view to React Native, build it as a [Fabric Native Component](fabric-native-components-introduction). You declare the props in a typed specification, Codegen generates the interfaces your view manager implements to receive them, and you can then use the component in React Native like any other component.
 
 ### Limits of properties
 
-The main drawback of cross-language properties is that they do not support callbacks, which would allow us to handle bottom-up data bindings. Imagine you have a small RN view that you want to be removed from the native parent view as a result of a JS action. There is no way to do that with props, as the information would need to go bottom-up.
+The main drawback of cross-language properties is that they do not support callbacks, which would allow us to handle bottom-up data bindings. Imagine you have a small React Native view that you want to be removed from the native parent view as a result of a JS action. There is no way to do that with props, as the information would need to go bottom-up.
 
-Although we have a flavor of cross-language callbacks ([described here](legacy/native-modules-android#callbacks)), these callbacks are not always the thing we need. The main problem is that they are not intended to be passed as properties. Rather, this mechanism allows us to trigger a native action from JS, and handle the result of that action in JS.
+[Turbo Native Modules](turbo-native-modules-introduction) support callbacks and promises as method arguments, but they are not intended to be passed as properties. Rather, they allow us to trigger a native action from JS, and handle the result of that action in JS.
 
 ## Other ways of cross-language interaction (events and native modules)
 
-As stated in the previous chapter, using properties comes with some limitations. Sometimes properties are not enough to drive the logic of our app and we need a solution that gives more flexibility. This chapter covers other communication techniques available in React Native. They can be used for internal communication (between JS and native layers in RN) as well as for external communication (between RN and the 'pure native' part of your app).
+As stated in the previous section, using properties comes with some limitations. Sometimes properties are not enough to drive the logic of your app and you need a solution that gives more flexibility. This section covers other communication techniques available in React Native.
 
-React Native enables you to perform cross-language function calls. You can execute custom native code from JS and vice versa. Unfortunately, depending on the side we are working on, we achieve the same goal in different ways. For native - we use events mechanism to schedule an execution of a handler function in JS, while for React Native we directly call methods exported by native modules.
+React Native enables you to perform cross-language function calls. You can execute custom native code from JS and vice versa. From native, you use events to schedule the execution of a handler function in JS. From JS, you directly call methods exported by native modules.
 
 ### Calling React Native functions from native (events)
 
-Events are described in detail in [this article](legacy/native-components-android#events). Note that using events gives us no guarantees about execution time, as the event is handled on a separate thread.
+There are two ways to send events from native to JavaScript:
 
-Events are powerful, because they allow us to change React Native components without needing a reference to them. However, there are some pitfalls that you can fall into while using them:
+- **Component events:** a [Fabric Native Component](fabric-native-components-introduction) declares events such as `onScriptLoaded` in its specification. The native view dispatches them, and they are delivered to the handler props of that specific component instance.
+- **Module events:** a Turbo Native Module can declare typed events in its specification and emit them from native code. JavaScript code subscribes to them through the module. See [Emitting Events in Native Modules](the-new-architecture/native-modules-custom-events).
 
-- As events can be sent from anywhere, they can introduce spaghetti-style dependencies into your project.
-- Events share namespace, which means that you may encounter some name collisions. Collisions will not be detected statically, which makes them hard to debug.
-- If you use several instances of the same React Native component and you want to distinguish them from the perspective of your event, you'll likely need to introduce identifiers and pass them along with events (you can use the native view's `reactTag` as an identifier).
+Events are powerful because they allow you to change React Native components without needing a reference to them. However, there are some pitfalls:
+
+- As module events can be emitted from anywhere, they can introduce spaghetti-style dependencies into your project.
+- If you use several instances of the same React Native component and you want to distinguish them from the perspective of a module event, you'll need to introduce identifiers and pass them along with the events. Prefer component events in that case, as they are already scoped to a component instance.
+- Using events gives no guarantees about execution time, as the event is handled asynchronously on the JavaScript thread.
 
 ### Calling native functions from React Native (native modules)
 
-Native modules are Java/Kotlin classes that are available in JS. Typically one instance of each module is created per JS bridge. They can export arbitrary functions and constants to React Native. They have been covered in detail in [this article](legacy/native-modules-android).
+Native modules are Kotlin, Java or C++ classes that are available in JS. Typically one instance of each module is created per React Native instance. They can export arbitrary functions and constants to React Native. They are covered in detail in the [Native Modules guide](turbo-native-modules-introduction).
 
 :::warning
 All native modules share the same namespace. Watch out for name collisions when creating new ones.

@@ -129,7 +129,7 @@ From [`Node`](https://developer.mozilla.org/en-US/docs/Web/API/Node):
 
 ### Legacy API
 
-- [`measure()`](/docs/next/legacy/direct-manipulation#measurecallback)
-- [`measureInWindow()`](/docs/next/legacy/direct-manipulation#measureinwindowcallback)
-- [`measureLayout()`](/docs/next/legacy/direct-manipulation#measurelayoutrelativetonativecomponentref-onsuccess-onfail)
-- [`setNativeProps()`](/docs/next/legacy/direct-manipulation#setnativeprops-with-touchableopacity)
+- [`measure()`](legacy/direct-manipulation.md#measurecallback)
+- [`measureInWindow()`](legacy/direct-manipulation.md#measureinwindowcallback)
+- [`measureLayout()`](legacy/direct-manipulation.md#measurelayoutrelativetonativecomponentref-onsuccess-onfail)
+- [`setNativeProps()`](legacy/direct-manipulation.md#setnativeprops-with-touchableopacity)

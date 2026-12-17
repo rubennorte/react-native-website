@@ -166,32 +166,6 @@ export default {
         ],
       },
     ],
-    'Legacy Architecture': [
-      {
-        type: 'category',
-        label: 'Native Modules',
-        collapsible: true,
-        collapsed: true,
-        items: [
-          'legacy/native-modules-intro',
-          'legacy/native-modules-android',
-          'legacy/native-modules-ios',
-          'legacy/native-modules-setup',
-          'legacy/local-library-setup',
-        ],
-      },
-      {
-        type: 'category',
-        label: 'Native Components',
-        collapsible: true,
-        collapsed: true,
-        items: [
-          'legacy/native-components-android',
-          'legacy/native-components-ios',
-          'legacy/direct-manipulation',
-        ],
-      },
-    ],
   },
   api: {
     APIs: [

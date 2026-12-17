@@ -11,12 +11,7 @@ This guide introduces:
 - **Native Component:** native platform views, widgets and controllers that are available to your application's JavaScript code through React Components.
 
 :::note
-You might have previously been familiar with:
-
-- [Legacy Native Modules](./legacy/native-modules-intro);
-- [Legacy Native Components](./legacy/native-components-android);
-
-These are our deprecated native module and component API. You can still use many of these legacy libraries with the New Architecture thanks to our interop layers. You should consider:
+You might have previously been familiar with Legacy Native Modules and Legacy Native Components. These are our deprecated native module and component APIs, documented in previous versions of React Native. You can still use many of these legacy libraries with the New Architecture thanks to our interop layers. You should consider:
 
 - using alternative libraries,
 - upgrading to newer library versions that have first-class support for the New Architecture, or
